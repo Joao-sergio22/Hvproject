@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-display: var(--font-space), system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+  --page-bg: #f6f4ef;
+  --page-dot: #d6d3cb;
+  --card-bg: rgba(255, 255, 255, 0.96);
+  --card-border: #e2e4ec;
+  --card-shadow: #e2e4ec;
+  --ink: #14141f;
+}
+
+.dark {
+  color-scheme: dark;
+  --page-bg: #0e1018;
+  --page-dot: #23273a;
+  --card-bg: rgba(23, 27, 40, 0.96);
+  --card-border: #2c324a;
+  --card-shadow: #07080d;
+  --ink: #f8fafc;
+}
+
+/* Mobile-native baseline */
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-y: none;
+}
+
+body {
+  background-color: var(--page-bg);
+  background-image: radial-gradient(var(--page-dot) 1px, transparent 1px);
+  background-size: 26px 26px;
+  color: var(--ink);
+  min-height: 100dvh;
+  overflow-x: hidden;
+  font-family: var(--font-sans);
+}
+
+/* Prevent iOS Safari zoom on input focus without disabling pinch zoom */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+/* Eliminate 300ms tap delay and accidental text selection on controls */
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Safe area helpers for notched phones and home indicators */
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Crisp handcrafted card surface (Light + Dark) */
+.surface-card,
+.glass-panel {
+  background: var(--card-bg);
+  border: 2px solid var(--card-border);
+  box-shadow: 0 5px 0 var(--card-shadow), 0 12px 28px rgba(0, 0, 0, 0.08);
+}
+
+/* Tactile 3D beveled Kahoot / Duolingo-style buttons */
+.btn-3d,
+.btn-tactile {
+  position: relative;
+  cursor: pointer;
+  transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 110ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 110ms ease;
+  box-shadow: 0 5px 0 rgba(15, 23, 42, 0.28), 0 8px 18px rgba(15, 23, 42, 0.12);
+}
+
+/* Gate hover behind capability query so mobile never gets sticky hover states */
+@media (hover: hover) and (pointer: fine) {
+  .btn-3d:hover:not(:disabled),
+  .btn-tactile:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 0 rgba(15, 23, 42, 0.28), 0 14px 24px rgba(15, 23, 42, 0.16);
+    filter: brightness(1.04);
+  }
+}
+
+/* Instant tactile press feedback on both touch and mouse */
+.btn-3d:active:not(:disabled),
+.btn-tactile:active:not(:disabled) {
+  transform: translateY(3px) scale(0.985);
+  box-shadow: 0 2px 0 rgba(15, 23, 42, 0.28), 0 3px 6px rgba(15, 23, 42, 0.1);
+}
+
+@keyframes popIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-pop-in {
+  animation: popIn 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pop-in {
+    animation: none !important;
+  }
+  .btn-3d,
+  .btn-tactile {
+    transition: none !important;
+  }
+}
