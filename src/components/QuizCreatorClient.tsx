@@ -138,7 +138,7 @@ export function QuizCreatorClient({ initialQuiz }: QuizCreatorClientProps) {
         return;
       }
       soundEngine.correct();
-      router.push("/");
+      router.push("/quizzes");
       router.refresh();
     } catch {
       setError("Erro ao salvar o quiz. Tente novamente.");

@@ -304,7 +304,7 @@ export function SoloQuizPlayer({ quiz }: SoloQuizPlayerProps) {
               <span>Jogar Novamente</span>
             </button>
             <Link
-              href="/"
+              href="/quizzes"
               className="btn-tactile flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-slate-200 bg-white px-6 py-3.5 text-sm font-extrabold text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
             >
               <Home className="h-4 w-4" />

@@ -191,7 +191,7 @@ export function HostRoomClient({ pin }: { pin: string }) {
             Abra uma nova sala ao vivo a partir do Portal CETI Helvídio Nunes.
           </p>
           <Link
-            href="/"
+            href="/quizzes"
             className="btn-tactile mt-6 inline-flex items-center gap-2 rounded-2xl bg-[#46178F] px-6 py-3 text-sm font-extrabold text-white"
           >
             Voltar ao Início
@@ -505,7 +505,7 @@ export function HostRoomClient({ pin }: { pin: string }) {
         )}
 
         <Link
-          href="/"
+          href="/quizzes"
           className="btn-tactile mt-10 inline-flex items-center gap-2 rounded-2xl bg-slate-900 px-7 py-4 text-sm font-extrabold text-white"
         >
           <Home className="h-4 w-4" />

@@ -415,7 +415,7 @@ export function LivePlayerClient({ pin }: { pin: string }) {
           {(myState?.score ?? 0).toLocaleString("pt-BR")} pts
         </p>
         <Link
-          href="/"
+          href="/quizzes"
           className="btn-tactile mt-8 inline-flex min-h-[50px] items-center gap-2 rounded-2xl bg-slate-900 px-6 py-3.5 text-sm font-extrabold text-white dark:bg-white dark:text-slate-950"
         >
           <Home className="h-4 w-4" />

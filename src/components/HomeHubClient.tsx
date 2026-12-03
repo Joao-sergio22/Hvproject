@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import confetti from "canvas-confetti";
@@ -25,10 +25,16 @@ import {
   Lock,
   PlusSquare,
   Activity,
+  ChevronRight,
 } from "lucide-react";
 import type { LeaderboardEntry, NameValidationResult, Quiz } from "@/types/quiz";
 import { Tilt3DCard } from "./Tilt3DCard";
 import { soundEngine } from "@/lib/sound-engine";
+import {
+  AREA_PROFILES,
+  CAREER_STORAGE_KEY,
+  type StoredCareer,
+} from "@/lib/career-quiz";
 
 interface HomeHubClientProps {
   initialQuizzes: Quiz[];
@@ -89,7 +95,6 @@ export function HomeHubClient({
   const [selectedCategory, setSelectedCategory] = useState<string>("Todos");
   const [hostingQuizId, setHostingQuizId] = useState<string | null>(null);
   const [deletingQuizId, setDeletingQuizId] = useState<string | null>(null);
-  const [quickPin, setQuickPin] = useState("");
 
   // Interactive Hero Warm-up Question
   const [warmupPicked, setWarmupPicked] = useState<number | null>(null);
@@ -100,6 +105,21 @@ export function HomeHubClient({
   const [testResult, setTestResult] = useState<NameValidationResult | null>(
     null
   );
+
+  const topEntry = initialLeaderboard[0];
+
+  // Área descoberta no quiz inicial (salva neste aparelho)
+  const [career, setCareer] = useState<StoredCareer | null>(null);
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(CAREER_STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as StoredCareer;
+      if (parsed.area in AREA_PROFILES) setCareer(parsed);
+    } catch {
+      // ignore corrupted storage
+    }
+  }, []);
 
   const filteredQuizzes =
     selectedCategory === "Todos"
@@ -146,17 +166,6 @@ export function HomeHubClient({
     }
   };
 
-  const handleQuickPinSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleaned = quickPin.replace(/\D/g, "").slice(0, 6);
-    soundEngine.click();
-    if (cleaned.length === 6) {
-      router.push(`/join?pin=${cleaned}`);
-    } else {
-      router.push("/join");
-    }
-  };
-
   const handleWarmupPick = (idx: number) => {
     setWarmupPicked(idx);
     if (WARMUP_OPTIONS[idx].correct) {
@@ -194,6 +203,17 @@ export function HomeHubClient({
 
   return (
     <main className="mx-auto max-w-7xl space-y-12 px-4 pb-28 pt-6 sm:space-y-16 sm:px-6 sm:pt-12 md:pb-20">
+      {/* Saudação da área descoberta no quiz inicial */}
+      {career ? (
+        <div
+          className="animate-pop-in -mb-4 flex min-h-[56px] items-center gap-3 rounded-2xl border-2 bg-white px-4 py-3 text-sm font-extrabold text-slate-900 dark:bg-slate-900 dark:text-white sm:-mb-8"
+          style={{ borderColor: AREA_PROFILES[career.area].color }}
+        >
+          <span className="text-2xl">{AREA_PROFILES[career.area].emoji}</span>
+          <span className="flex-1">Olá, {career.greeting}!</span>
+        </div>
+      ) : null}
+
       {/* INTERACTIVE SPLIT HERO */}
       <section className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
         <div className="space-y-5 sm:space-y-6 lg:col-span-7">
@@ -210,36 +230,13 @@ export function HomeHubClient({
           </h1>
 
           <p className="max-w-xl text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg">
-            Participe sem precisar criar conta: basta digitar o PIN do telão ou
+            Participe sem precisar criar conta: basta
             escolher um quiz abaixo, informar seu nome real brasileiro e testar
             seus conhecimentos sobre a nossa escola!
           </p>
 
-          {/* Direct PIN + Primary Play CTA */}
+          {/* Primary Play CTA */}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <form
-              onSubmit={handleQuickPinSubmit}
-              className="flex flex-1 items-center gap-2 rounded-2xl border-2 border-slate-300 bg-white p-1.5 shadow-sm focus-within:border-[#46178F] dark:border-slate-700 dark:bg-slate-900 dark:focus-within:border-violet-400"
-            >
-              <input
-                type="text"
-                inputMode="numeric"
-                enterKeyHint="go"
-                value={quickPin}
-                onChange={(e) =>
-                  setQuickPin(e.target.value.replace(/\D/g, "").slice(0, 6))
-                }
-                placeholder="PIN da sala (6 dígitos)"
-                className="w-full bg-transparent px-3.5 py-2.5 font-[family-name:var(--font-display)] text-base font-extrabold tracking-widest text-slate-900 placeholder:font-sans placeholder:font-medium placeholder:tracking-normal placeholder:text-slate-400 focus:outline-none dark:text-white dark:placeholder:text-slate-500"
-              />
-              <button
-                type="submit"
-                className="btn-tactile min-h-[44px] shrink-0 rounded-xl bg-[#46178F] px-5 py-2.5 text-sm font-extrabold text-white"
-              >
-                Entrar
-              </button>
-            </form>
-
             <Link
               href="/play/ceti-boas-vindas"
               onClick={() => soundEngine.click()}
@@ -249,6 +246,46 @@ export function HomeHubClient({
               <span>Jogar Agora</span>
             </Link>
           </div>
+
+          {/* Quick shortcuts: surface everything on the page without scrolling */}
+          <nav
+            aria-label="Atalhos da página"
+            className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+          >
+            <a
+              href="#hall-da-fama"
+              onClick={() => soundEngine.click()}
+              className="inline-flex min-h-[44px] shrink-0 snap-start items-center gap-2 rounded-full border-2 border-amber-300 bg-amber-50 px-4 text-xs font-extrabold text-amber-900 transition-transform active:scale-[0.97] dark:border-amber-500/50 dark:bg-amber-950/50 dark:text-amber-200"
+            >
+              <Trophy className="h-4 w-4" />
+              <span>
+                Hall da Fama
+                {topEntry ? (
+                  <span className="font-semibold opacity-80">
+                    {" "}
+                    • {topEntry.playerName.split(" ")[0]} lidera
+                  </span>
+                ) : null}
+              </span>
+              <ChevronRight className="h-3.5 w-3.5" />
+            </a>
+            <a
+              href="#quizzes"
+              onClick={() => soundEngine.click()}
+              className="inline-flex min-h-[44px] shrink-0 snap-start items-center gap-2 rounded-full border-2 border-slate-300 bg-white px-4 text-xs font-extrabold text-slate-800 transition-transform active:scale-[0.97] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+            >
+              <Play className="h-4 w-4" />
+              <span>Todos os quizzes ({quizzes.length})</span>
+            </a>
+            <a
+              href="#escola"
+              onClick={() => soundEngine.click()}
+              className="inline-flex min-h-[44px] shrink-0 snap-start items-center gap-2 rounded-full border-2 border-slate-300 bg-white px-4 text-xs font-extrabold text-slate-800 transition-transform active:scale-[0.97] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+            >
+              <BookOpen className="h-4 w-4" />
+              <span>Conheça a escola</span>
+            </a>
+          </nav>
 
           {/* Admin Quick Bar if logged in */}
           {isAdmin ? (
@@ -346,7 +383,7 @@ export function HomeHubClient({
       </section>
 
       {/* QUIZZES CATALOG */}
-      <section className="space-y-5">
+      <section id="quizzes" className="scroll-mt-20 space-y-5">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div>
             <h2 className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-slate-900 dark:text-white sm:text-3xl">
@@ -380,10 +417,11 @@ export function HomeHubClient({
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2">
-          {filteredQuizzes.map((quiz) => (
+          {filteredQuizzes.map((quiz, qIdx) => (
             <div
-              key={quiz.id}
-              className="surface-card flex flex-col justify-between overflow-hidden rounded-3xl"
+              key={`${selectedCategory}-${quiz.id}`}
+              style={{ animationDelay: `${Math.min(qIdx, 5) * 40}ms` }}
+              className="animate-pop-in-stagger surface-card flex flex-col justify-between overflow-hidden rounded-3xl"
             >
               {/* Colored top strip */}
               <div
@@ -483,46 +521,17 @@ export function HomeHubClient({
         </div>
       </section>
 
-      {/* SCHOOL SHOWCASE */}
-      <section className="space-y-4">
-        <div>
-          <h2 className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-slate-900 dark:text-white">
-            Por que estudar no CETI Helvídio Nunes?
-          </h2>
-          <p className="text-sm text-slate-600 dark:text-slate-300">
-            Conheça os pilares que transformam o dia a dia dos nossos estudantes
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-          {SCHOOL_PILLARS.map((pillar) => {
-            const Icon = pillar.icon;
-            return (
-              <div
-                key={pillar.title}
-                className="surface-card rounded-2xl p-5 text-left"
-              >
-                <div
-                  className={`inline-flex h-11 w-11 items-center justify-center rounded-xl ${pillar.accent} text-white shadow-sm`}
-                >
-                  <Icon className="h-5 w-5" />
-                </div>
-                <h3 className="mt-3.5 font-[family-name:var(--font-display)] text-base font-extrabold text-slate-900 dark:text-white">
-                  {pillar.title}
-                </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                  {pillar.desc}
-                </p>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* HALL OF FAME + GUARDRAIL TESTER */}
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      {/* HALL OF FAME (+ guardrail tester, admin only) */}
+      <section
+        id="hall-da-fama"
+        className="scroll-mt-20 grid grid-cols-1 gap-6 lg:grid-cols-12"
+      >
         {/* Hall of Fame */}
-        <div className="surface-card rounded-3xl p-5 sm:p-6 lg:col-span-7">
+        <div
+          className={`surface-card rounded-3xl p-5 sm:p-6 ${
+            isAdmin ? "lg:col-span-7" : "lg:col-span-12"
+          }`}
+        >
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300">
               <Trophy className="h-5 w-5" />
@@ -587,7 +596,8 @@ export function HomeHubClient({
           </div>
         </div>
 
-        {/* Guardrail Demo */}
+        {/* Guardrail Demo — admin only, never shown to students */}
+        {isAdmin ? (
         <div className="surface-card flex flex-col justify-between rounded-3xl p-5 sm:p-6 lg:col-span-5">
           <div>
             <div className="flex items-center gap-3">
@@ -616,9 +626,8 @@ export function HomeHubClient({
               {[
                 "Maria Clara",
                 "João Pedro",
-                "lindão da porra",
                 "gente boa",
-                "kukabeludo",
+                "Super Gamer",
               ].map((example) => (
                 <button
                   key={example}
@@ -701,6 +710,43 @@ export function HomeHubClient({
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
+        </div>
+        ) : null}
+      </section>
+
+      {/* SCHOOL SHOWCASE */}
+      <section id="escola" className="scroll-mt-20 space-y-4">
+        <div>
+          <h2 className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-slate-900 dark:text-white">
+            Por que estudar no CETI Helvídio Nunes?
+          </h2>
+          <p className="text-sm text-slate-600 dark:text-slate-300">
+            Conheça os pilares que transformam o dia a dia dos nossos estudantes
+          </p>
+        </div>
+
+        <div className="-mx-4 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+          {SCHOOL_PILLARS.map((pillar) => {
+            const Icon = pillar.icon;
+            return (
+              <div
+                key={pillar.title}
+                className="surface-card w-[78%] shrink-0 snap-start rounded-2xl p-5 text-left sm:w-auto"
+              >
+                <div
+                  className={`inline-flex h-11 w-11 items-center justify-center rounded-xl ${pillar.accent} text-white shadow-sm`}
+                >
+                  <Icon className="h-5 w-5" />
+                </div>
+                <h3 className="mt-3.5 font-[family-name:var(--font-display)] text-base font-extrabold text-slate-900 dark:text-white">
+                  {pillar.title}
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                  {pillar.desc}
+                </p>
+              </div>
+            );
+          })}
         </div>
       </section>
     </main>

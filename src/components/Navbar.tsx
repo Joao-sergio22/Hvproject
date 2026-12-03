@@ -13,7 +13,8 @@ import {
   Shield,
   Activity,
   LogOut,
-  Play,
+  Trophy,
+  LayoutGrid,
 } from "lucide-react";
 import { soundEngine } from "@/lib/sound-engine";
 import { ThemeToggle } from "./ThemeToggle";
@@ -94,6 +95,18 @@ export function Navbar() {
             >
               <Compass className="h-4 w-4" />
               <span>Início</span>
+            </Link>
+
+            <Link
+              href="/quizzes"
+              className={`hidden items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-extrabold transition md:flex ${
+                pathname.startsWith("/quizzes")
+                  ? "bg-[#46178F] text-white"
+                  : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+              }`}
+            >
+              <LayoutGrid className="h-4 w-4" />
+              <span>Quizzes</span>
             </Link>
 
             <Link
@@ -184,7 +197,7 @@ export function Navbar() {
           aria-label="Navegação principal mobile"
           className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t-2 border-slate-200 bg-white/95 backdrop-blur-md dark:border-slate-800 dark:bg-[#131622]/95 md:hidden"
         >
-          <div className="mx-auto grid max-w-md grid-cols-4 gap-1 px-2 py-1.5">
+          <div className="mx-auto grid max-w-md grid-cols-5 gap-1 px-2 py-1.5">
             <Link
               href="/"
               className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-extrabold transition active:scale-95 ${
@@ -207,6 +220,14 @@ export function Navbar() {
             >
               <Gamepad2 className="h-5 w-5" />
               <span>PIN</span>
+            </Link>
+
+            <Link
+              href="/quizzes#hall-da-fama"
+              className="flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-extrabold text-amber-700 transition active:scale-95 dark:text-amber-300"
+            >
+              <Trophy className="h-5 w-5" />
+              <span>Ranking</span>
             </Link>
 
             {adminUser ? (
@@ -238,11 +259,15 @@ export function Navbar() {
             ) : (
               <>
                 <Link
-                  href="/play/ceti-boas-vindas"
-                  className="flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-extrabold text-[#26890C] transition active:scale-95 dark:text-emerald-400"
+                  href="/quizzes"
+                  className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-extrabold transition active:scale-95 ${
+                    pathname === "/quizzes"
+                      ? "bg-emerald-500/15 text-[#26890C] dark:text-emerald-300"
+                      : "text-[#26890C] dark:text-emerald-400"
+                  }`}
                 >
-                  <Play className="h-5 w-5 fill-current" />
-                  <span>Jogar</span>
+                  <LayoutGrid className="h-5 w-5" />
+                  <span>Quizzes</span>
                 </Link>
 
                 <Link

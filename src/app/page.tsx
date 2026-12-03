@@ -1,27 +1,27 @@
-import { listQuizzes, getLeaderboard } from "@/lib/store";
-import { getAdminSession } from "@/lib/auth";
-import { HomeHubClient } from "@/components/HomeHubClient";
+import { CareerQuizClient } from "@/components/CareerQuizClient";
 import { Navbar } from "@/components/Navbar";
 import { Scene3DBackground } from "@/components/Scene3DBackground";
 
-export const dynamic = "force-dynamic";
+// Só aceita caminhos internos (evita redirecionamento para sites externos)
+function safeNext(value: string | string[] | undefined): string {
+  const v = Array.isArray(value) ? value[0] : value;
+  if (v && v.startsWith("/") && !v.startsWith("//") && !v.startsWith("/\\")) {
+    return v;
+  }
+  return "/quizzes";
+}
 
-export default async function HomePage() {
-  const [quizzes, leaderboard, session] = await Promise.all([
-    Promise.resolve(listQuizzes()),
-    Promise.resolve(getLeaderboard(10)),
-    getAdminSession(),
-  ]);
-
+export default async function CareerQuizPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string | string[] }>;
+}) {
+  const { next } = await searchParams;
   return (
-    <div className="relative min-h-screen">
+    <div className="relative min-h-dvh">
       <Scene3DBackground />
       <Navbar />
-      <HomeHubClient
-        initialQuizzes={quizzes}
-        initialLeaderboard={leaderboard}
-        isAdmin={Boolean(session)}
-      />
+      <CareerQuizClient nextPath={safeNext(next)} />
     </div>
   );
 }

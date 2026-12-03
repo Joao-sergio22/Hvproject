@@ -123,7 +123,63 @@ a,
   animation: popIn 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+/* Victory moment (rare, first-time tier: bounce is welcome) */
+@keyframes victoryBadge {
+  0% { opacity: 0; transform: scale(0.5) rotate(-12deg); }
+  60% { opacity: 1; transform: scale(1.14) rotate(4deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+@keyframes victoryRing {
+  0% { opacity: 0.45; transform: scale(0.8); }
+  100% { opacity: 0; transform: scale(1.6); }
+}
+@keyframes rise {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes spinSlow {
+  to { transform: rotate(360deg); }
+}
+.animate-victory-badge {
+  animation: victoryBadge 650ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.animate-victory-ring {
+  animation: victoryRing 1100ms cubic-bezier(0.23, 1, 0.32, 1) 300ms 2 both;
+}
+.animate-rise {
+  animation: rise 320ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes countdown {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.animate-countdown {
+  animation: countdown 6s linear both;
+}
+.animate-spin-slow {
+  animation: spinSlow 1.2s linear infinite;
+}
+
+/* Staggered entrance for re-filtered lists (delay set inline) */
+.animate-pop-in-stagger {
+  animation: popIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .animate-victory-ring {
+    display: none;
+  }
+  .animate-victory-badge,
+  .animate-countdown,
+  .animate-rise,
+  .animate-spin-slow,
+  .animate-pop-in-stagger,
   .animate-pop-in {
     animation: none !important;
   }
