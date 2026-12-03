@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import confetti from "canvas-confetti";
 import { ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
 import {
@@ -53,7 +52,6 @@ function celebrate(color: string) {
 }
 
 export function CareerQuizClient({ nextPath }: { nextPath: string }) {
-  const router = useRouter();
   const [phase, setPhase] = useState<Phase>("intro");
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<CareerOption[]>([]);
@@ -274,7 +272,10 @@ export function CareerQuizClient({ nextPath }: { nextPath: string }) {
       {phase === "result" && result ? (
         <ResultView
           result={result}
-          onContinue={() => router.push(nextPath)}
+          // Navegação completa (não router.push): o roteador do Next guarda em cache
+          // o redirect que o middleware devolveu antes do quiz (prefetch dos links
+          // do menu) e mandaria o aluno de volta para esta página.
+          onContinue={() => window.location.assign(nextPath)}
         />
       ) : null}
     </main>
